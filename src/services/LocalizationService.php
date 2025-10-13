@@ -81,6 +81,7 @@ class LocalizationService extends Component
             // Flatten the multidimensional array to get all disabled site IDs
             foreach ($disabledSitesByGroupId as $groupId => $siteIds) {
                 if (is_array($siteIds)) {
+                    $siteIds = array_map('intval', $siteIds);
                     $disabledSitesIds = array_merge($disabledSitesIds, $siteIds);
                 }
             }
@@ -113,6 +114,7 @@ class LocalizationService extends Component
             if (empty($disabledSites)) {
                 $this->_enabledSites = $sites;
             } else {
+                $disabledSites = array_map('intval', $disabledSites);
                 $this->_enabledSites = array_values(array_filter($sites, fn(Site $site) => !in_array($site->id, $disabledSites, true)));
             }
         }
