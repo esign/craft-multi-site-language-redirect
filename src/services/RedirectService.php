@@ -43,7 +43,7 @@ class RedirectService extends Component
         }
 
         // Redirect to preferred language
-        $this->redirectToPreferredLanguage($localizationService);
+        $this->redirectToPreferredLanguage();
     }
 
     /**

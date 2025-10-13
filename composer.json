@@ -13,13 +13,13 @@
   "authors": [
     {
       "name": "dynamate",
-      "homepage": "https:/www.dynamate.be",
+      "homepage": "https://www.dynamate.be",
       "role": "Maintainer"
     },
     {
       "name": "Dieter Vanhove",
       "role": "Developer"
-  }
+    }
   ],
   "require": {
     "php": ">=8.2",
