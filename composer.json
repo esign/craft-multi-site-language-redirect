@@ -10,6 +10,17 @@
     "docs": "https://github.com/esign/craft-multi-site-language-redirect",
     "rss": "https://github.com/esign/craft-multi-site-language-redirect/releases.atom"
   },
+  "authors": [
+    {
+      "name": "dynamate",
+      "homepage": "https:/www.dynamate.be",
+      "role": "Maintainer"
+    },
+    {
+      "name": "Dieter Vanhove",
+      "role": "Developer"
+  }
+  ],
   "require": {
     "php": ">=8.2",
     "craftcms/cms": "^5.0.0"
@@ -26,7 +37,6 @@
   "extra": {
     "handle": "multi-site-language-redirect",
     "name": "MultiSite Language Redirect",
-    "developer": "dieter.vanhove@outlook.com",
     "documentationUrl": "https://github.com/esign/craft-multi-site-language-redirect"
   },
   "scripts": {
