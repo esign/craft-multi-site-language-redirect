@@ -2,7 +2,7 @@
   "name": "esign/craft-multi-site-language-redirect",
   "description": "automatically redirects users to the appropriate site in a Craft CMS multisite setup based on their browser language or previously selected language.",
   "type": "craft-plugin",
-  "license": "mit",
+  "license": "proprietary",
   "support": {
     "email": "support.web@dynamate.be",
     "issues": "https://github.com/esign/craft-multi-site-language-redirect/issues?state=open",
