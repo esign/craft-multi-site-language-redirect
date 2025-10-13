@@ -54,7 +54,7 @@ For advanced configuration, you can also manage plugin settings through a config
 
 ## License
 
-The MIT License (MIT). Please see [License File](LICENSE.md) for more information.
+This project is licensed under the Craft License. See the [LICENSE.md](LICENSE.md) file for details.
 
 ### Screenshot
 ![Screenshot](resources/img/src01.png)
