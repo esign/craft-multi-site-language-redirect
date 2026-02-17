@@ -26,6 +26,67 @@ class Settings extends Model
     public function init(): void
     {
         parent::init();
+        $this->sanitizeStaleReferences();
+    }
+
+    /**
+     * Remove references to sites and site groups that no longer exist.
+     * This prevents Twig errors when rendering settings after sites are deleted.
+     */
+    private function sanitizeStaleReferences(): void
+    {
+        // Craft may not be fully initialized yet (e.g. during install)
+        if (!Craft::$app->getIsInstalled()) {
+            return;
+        }
+
+        $sitesService = Craft::$app->getSites();
+        $validGroupIds = array_map(
+            fn($group) => (int) $group->id,
+            $sitesService->getAllGroups(),
+        );
+
+        // Sanitize primarySites: remove entries for non-existent groups or sites
+        if (!empty($this->primarySites)) {
+            $this->primarySites = array_filter(
+                $this->primarySites,
+                function ($siteId, $groupId) use ($sitesService, $validGroupIds): bool {
+                    return in_array((int) $groupId, $validGroupIds, true)
+                        && $sitesService->getSiteById((int) $siteId) !== null;
+                },
+                ARRAY_FILTER_USE_BOTH,
+            );
+        }
+
+        // Sanitize disabledSitesByGroupId: remove non-existent groups and site IDs
+        if (!empty($this->disabledSitesByGroupId)) {
+            $sanitized = [];
+            foreach ($this->disabledSitesByGroupId as $groupId => $siteIds) {
+                if (!in_array((int) $groupId, $validGroupIds, true)) {
+                    continue;
+                }
+                if (!is_array($siteIds)) {
+                    continue;
+                }
+                $validSiteIds = array_filter(
+                    $siteIds,
+                    fn($siteId) => $sitesService->getSiteById((int) $siteId) !== null,
+                );
+                if (!empty($validSiteIds)) {
+                    $sanitized[$groupId] = array_values($validSiteIds);
+                }
+            }
+            $this->disabledSitesByGroupId = !empty($sanitized) ? $sanitized : null;
+        }
+
+        // Sanitize excludedRoutesByGroupId: remove entries for non-existent groups
+        if (!empty($this->excludedRoutesByGroupId)) {
+            $this->excludedRoutesByGroupId = array_filter(
+                $this->excludedRoutesByGroupId,
+                fn($routes, $groupId) => in_array((int) $groupId, $validGroupIds, true),
+                ARRAY_FILTER_USE_BOTH,
+            );
+        }
     }
 
     public function rules(): array

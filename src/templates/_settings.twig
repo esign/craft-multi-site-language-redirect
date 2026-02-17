@@ -87,56 +87,61 @@
             {% set sites = craft.app.sites.getSitesByGroupId(group.id)|filter(site => site.enabled) %}
             <div class="site-group-card">
                 <h3>{{ group.name }}</h3>
-                <div class="flex">
-                    <div>
-                        {{ forms.selectField({
-                            label: translation("Primary Site"),
-                            name: 'primarySites[' ~ group.id ~ ']',
-                            options: sites|map(site => {
-                                label: site.name,
-                                value: site.id
-                            }),
-                            value: settings.primarySites[group.id] ?? sites[0].id,
-                            errors: settings.getErrors('primarySites'),
-                            warning: config.primarySites is defined ? configWarning('primarySites'),
+
+                {% if sites|length %}
+                    <div class="flex">
+                        <div>
+                            {{ forms.selectField({
+                                label: translation("Primary Site"),
+                                name: 'primarySites[' ~ group.id ~ ']',
+                                options: sites|map(site => {
+                                    label: site.name,
+                                    value: site.id
+                                }),
+                                value: settings.primarySites[group.id] ?? (sites|first).id ?? '',
+                                errors: settings.getErrors('primarySites'),
+                                warning: config.primarySites is defined ? configWarning('primarySites'),
+                            }) }}
+                        </div>
+                        <div>
+                            {{ forms.checkboxSelectField({
+                                label: translation("Disabled Sites for Redirection"),
+                                name: 'disabledSitesByGroupId[' ~ group.id ~ ']',
+                                options: sites|map(site => {
+                                    label: site.name,
+                                    value: site.id
+                                }),
+                                values: settings.disabledSitesByGroupId[group.id] ?? false,
+                                errors: settings.getErrors('disabledSitesByGroupId'),
+                                warning: config.disabledSitesByGroupId is defined ? configWarning('disabledSitesByGroupId'),
+                            }) }}
+                        </div>
+                    </div>
+                    
+                    <div class="field">
+                        {{ forms.editableTableField({
+                            label: translation("Excluded Routes for ") ~ group.name,
+                            name: 'excludedRoutesByGroupId[' ~ group.id ~ ']',
+                            cols: {
+                                route: {
+                                    heading: translation("Route"),
+                                    type: 'singleline',
+                                    placeholder: translation("/special-page"),
+                                    required: true
+                                }
+                            },
+                            rows: settings.excludedRoutesByGroupId[group.id] ?? [],
+                            errors: settings.getErrors('excludedRoutesByGroupId'),
+                            addRowLabel: translation("Add Route"),
+                            allowAdd: true,
+                            allowDelete: true,
+                            allowReorder: true,
+                            warning: config.excludedRoutesByGroupId is defined ? configWarning('excludedRoutesByGroupId'),
                         }) }}
                     </div>
-                    <div>
-                        {{ forms.checkboxSelectField({
-                            label: translation("Disabled Sites for Redirection"),
-                            name: 'disabledSitesByGroupId[' ~ group.id ~ ']',
-                            options: sites|map(site => {
-                                label: site.name,
-                                value: site.id
-                            }),
-                            values: settings.disabledSitesByGroupId[group.id] ?? false,
-                            errors: settings.getErrors('disabledSitesByGroupId'),
-                            warning: config.disabledSitesByGroupId is defined ? configWarning('disabledSitesByGroupId'),
-                        }) }}
-                    </div>
-                </div>
-                
-                <div class="field">
-                    {{ forms.editableTableField({
-                        label: translation("Excluded Routes for ") ~ group.name,
-                        name: 'excludedRoutesByGroupId[' ~ group.id ~ ']',
-                        cols: {
-                            route: {
-                                heading: translation("Route"),
-                                type: 'singleline',
-                                placeholder: translation("/special-page"),
-                                required: true
-                            }
-                        },
-                        rows: settings.excludedRoutesByGroupId[group.id] ?? [],
-                        errors: settings.getErrors('excludedRoutesByGroupId'),
-                        addRowLabel: translation("Add Route"),
-                        allowAdd: true,
-                        allowDelete: true,
-                        allowReorder: true,
-                        warning: config.excludedRoutesByGroupId is defined ? configWarning('excludedRoutesByGroupId'),
-                    }) }}
-                </div>
+                {% else %}
+                    <p class="light">{{ translation("No enabled sites in this group.") }}</p>
+                {% endif %}
             </div>
         {% endfor %}
     </div>

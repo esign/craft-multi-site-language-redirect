@@ -100,15 +100,18 @@ class LocalizationService extends Component
     }
 
     /**
-     * Gets the enabled sites from settings
+     * Gets the enabled sites from settings.
+     * Returns an empty array if the current group has no remaining sites.
      *
      * @return Site[]
      */
     public function getEnabledSites(): array
     {
         if ($this->_enabledSites === null) {
-            $currentGroupId = Craft::$app->getSites()->getCurrentSite()->groupId;
-            $disabledSites = Plugin::getInstance()->getSettings()->disabledSitesByGroupId[$currentGroupId] ?? [];
+            $currentSite = Craft::$app->getSites()->getCurrentSite();
+            $currentGroupId = $currentSite->groupId;
+            $disabledSitesByGroupId = Plugin::getInstance()->getSettings()->disabledSitesByGroupId;
+            $disabledSites = is_array($disabledSitesByGroupId) ? ($disabledSitesByGroupId[$currentGroupId] ?? []) : [];
             $sites = Craft::$app->getSites()->getSitesByGroupId($currentGroupId);
 
             if (empty($disabledSites)) {
@@ -131,7 +134,8 @@ class LocalizationService extends Component
     }
 
     /**
-     * Finds the primary site for a given group ID
+     * Finds the primary site for a given group ID.
+     * Returns null if the stored site no longer exists or belongs to a different group.
      */
     private function findPrimarySiteForGroup(int $groupId): ?Site
     {
@@ -141,7 +145,14 @@ class LocalizationService extends Component
             return null;
         }
 
-        return Craft::$app->getSites()->getSiteById($settings->primarySites[$groupId]);
+        $site = Craft::$app->getSites()->getSiteById((int) $settings->primarySites[$groupId]);
+
+        // Verify the site still belongs to the expected group
+        if ($site === null || (int) $site->groupId !== $groupId) {
+            return null;
+        }
+
+        return $site;
     }
 
     /**
